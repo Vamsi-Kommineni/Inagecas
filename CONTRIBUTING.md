@@ -18,7 +18,8 @@ make check              # ruff + mypy + pytest
 - Add or update tests for behaviour changes. Tests must not require external
   services (mock the model gateway, vector store, and database).
 - Run `make check` before opening a pull request; CI runs the same checks plus a
-  bandit scan and a dependency audit.
+  bandit scan and a dependency audit, then builds the service images and starts
+  them against Postgres, Redis and Qdrant.
 - Never commit secrets. Configuration belongs in `.env` (gitignored).
 
 ## Code review
