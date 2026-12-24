@@ -47,3 +47,37 @@ jobs:
         run: |
           cp .env.example .env
           docker compose config -q
+
+  # Builds the seven service images and starts them against real datastores.
+  # The model containers (ollama, litellm) are left out: no service calls a
+  # model at startup, and pulling model weights does not belong in CI.
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build service images
+        run: |
+          cp .env.example .env
+          docker compose build
+      - name: Start datastores and run migrations
+        run: |
+          docker compose up -d --wait postgres redis
+          docker compose up -d qdrant
+          # Qdrant has no healthcheck; wait until it answers.
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:6333/readyz > /dev/null && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:6333/readyz
+          docker compose run --rm --no-deps migrate
+      - name: Start the services and wait until each is healthy
+        run: |
+          docker compose up -d --no-deps --wait --wait-timeout 240 \
+            api-gateway retrieval-service answer-service policy-service \
+            vision-service escalation-service ingestion-worker
+      - name: Container state and logs
+        if: always()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail 60
