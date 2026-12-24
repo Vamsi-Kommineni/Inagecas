@@ -7,6 +7,12 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      # openai 3.x drops model calls out of the request trace. Remove this with
+      # the cap in packages/shared/pyproject.toml; tests/test_model_gateway.py
+      # states the rule.
+      - dependency-name: openai
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
