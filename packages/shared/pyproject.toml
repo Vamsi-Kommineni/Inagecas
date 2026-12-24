@@ -13,7 +13,7 @@ dependencies = [
     # openai 3.x talks HTTP through httpx2, which opentelemetry-instrumentation-httpx
     # does not patch, so model calls would leave the trace. Lift the cap once the
     # gateway client is instrumented another way (tests/test_model_gateway.py).
-    "openai>=1.40,<3",
+    "openai>=1.40,<4",
     "structlog>=24.1",
     "fastapi>=0.111",
     "prometheus-fastapi-instrumentator>=7.0",
